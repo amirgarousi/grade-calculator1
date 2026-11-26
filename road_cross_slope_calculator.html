@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="ماشین حساب محاسبه شیب عرضی جاده">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+
+<title>ماشین حساب محاسبه شیب عرضی جاده</title>
+
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1220;
+  --panel:#151f30;
+  --panel2:#1d2a3e;
+  --text:#f3f6fb;
+  --muted:#a8b4c7;
+  --accent:#39c6a2;
+  --line:#2c3b52;
+  --red:#ff7777
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(160deg,#101b2c,#090f19);
+  color:var(--text);
+  font-family:Tahoma,Arial,sans-serif;
+  min-height:100vh;
+  padding:22px 15px calc(28px + env(safe-area-inset-bottom))
+}
+main{max-width:480px;margin:0 auto}
+header{text-align:center;margin:8px 0 24px}
+h1{font-size:22px;margin:0 0 8px}
+.sub{font-size:13px;color:var(--muted)}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:17px;
+  margin:13px 0;
+  box-shadow:0 10px 30px #0002
+}
+.field{margin:17px 0}
+label{
+  display:block;
+  font-size:14px;
+  font-weight:700;
+  margin-bottom:9px
+}
+.entry{display:flex;gap:9px;direction:ltr}
+input{
+  width:100%;
+  min-width:0;
+  background:var(--panel2);
+  border:1px solid #3a4b64;
+  border-radius:12px;
+  color:white;
+  padding:14px 13px;
+  font-size:21px;
+  text-align:center;
+  outline:none;
+  font-family:Arial,Tahoma,sans-serif
+}
+input:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 2px #39c6a222
+}
+.sign{
+  width:58px;
+  flex:none;
+  border:1px solid #50627b;
+  border-radius:12px;
+  background:#26364c;
+  color:#fff;
+  font-size:25px;
+  font-weight:bold
+}
+.sign.active{
+  background:#164d43;
+  border-color:var(--accent);
+  color:#76f0ce
+}
+.result{
+  background:linear-gradient(135deg,#123c38,#163044);
+  border:1px solid #287a68;
+  border-radius:16px;
+  padding:18px;
+  text-align:center;
+  margin-top:16px
+}
+.result small{color:#b9d8d2}
+.amount{
+  font-size:35px;
+  font-weight:800;
+  margin:8px 0;
+  color:#70f0ce;
+  direction:ltr
+}
+.direction{font-size:21px;font-weight:bold}
+.details{
+  font-size:13px;
+  color:#d1e2e0;
+  line-height:2;
+  margin-top:12px
+}
+.actions{display:flex;gap:10px;margin-top:14px}
+button.action{
+  flex:1;
+  border:0;
+  border-radius:12px;
+  padding:13px;
+  font-size:14px;
+  font-weight:bold
+}
+.primary{background:var(--accent);color:#08251e}
+.secondary{background:#2a394f;color:white}
+.note{
+  font-size:12px;
+  line-height:1.9;
+  color:var(--muted);
+  margin:14px 3px
+}
+.credit{
+  text-align:center;
+  font-size:12px;
+  line-height:2;
+  color:#a8b4c7;
+  margin-top:25px;
+  padding:12px 5px
+}
+.credit strong{color:#70f0ce}
+.error{
+  color:var(--red);
+  font-size:13px;
+  margin-top:10px;
+  display:none
+}
+@media (max-width:360px){
+  h1{font-size:19px}
+  .card{padding:13px}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+  <h1>ماشین حساب محاسبه شیب عرضی جاده</h1>
+  <div class="sub">محاسبه مقدار اصلاح ارتفاع بر اساس آفست و شیب</div>
+</header>
+
+<section class="card">
+
+  <div class="field">
+    <label for="slope">شیب (درصد)</label>
+    <div class="entry">
+      <input id="slope" type="text" inputmode="decimal"
+             autocomplete="off" placeholder="مثلاً 2">
+      <button class="sign" type="button"
+              data-target="slope"
+              aria-label="تغییر علامت شیب">±</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="offset">آفست (متر)</label>
+    <div class="entry">
+      <input id="offset" type="text" inputmode="decimal"
+             autocomplete="off" placeholder="مثلاً 3.9">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="height">ارتفاع موجود (متر)</label>
+    <div class="entry">
+      <input id="height" type="text" inputmode="decimal"
+             autocomplete="off" placeholder="مثلاً 0.03">
+      <button class="sign" type="button"
+              data-target="height"
+              aria-label="تغییر علامت ارتفاع">±</button>
+    </div>
+  </div>
+
+  <div id="error" class="error">
+    لطفاً هر سه مقدار را وارد کنید.
+  </div>
+
+  <div class="result" aria-live="polite">
+    <small>مقدار اصلاح ارتفاع</small>
+    <div class="amount" id="amount">—</div>
+    <div class="direction" id="direction">مقادیر را وارد کنید</div>
+    <div class="details" id="details"></div>
+  </div>
+
+  <div class="actions">
+    <button class="action primary" id="clear" type="button">
+      پاک کردن
+    </button>
+    <button class="action secondary" id="example" type="button">
+      نمونه محاسبه
+    </button>
+  </div>
+
+</section>
+
+<p class="note">
+روش محاسبه: ارتفاع هدف = آفست × شیب ÷ ۱۰۰.
+مقدار اصلاح = ارتفاع هدف − ارتفاع موجود.
+اگر نتیجه منفی باشد باید پایین بروید و اگر مثبت باشد باید بالا بروید.
+علامت شیب و ارتفاع را می‌توانید با دکمه ± عوض کنید.
+</p>
+
+<footer class="credit">
+  تهیه‌شده توسط<br>
+  <strong>امیررضا گروسی</strong><br>
+  کارشناس ارشد نقشه‌برداری
+</footer>
+
+</main>
+
+<script>
+const ids=['offset','slope','height'];
+const inputs=Object.fromEntries(
+  ids.map(id=>[id,document.getElementById(id)])
+);
+const buttons=[...document.querySelectorAll('.sign')];
+
+// تبدیل اعداد فارسی و عربی به انگلیسی
+function toEnglishDigits(value){
+  return String(value)
+    .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+
+function normalize(value){
+  return toEnglishDigits(value)
+    .replace(/٫/g,'.')
+    .replace(/٬/g,'')
+    .replace(/,/g,'.')
+    .trim();
+}
+
+function read(id){
+  const raw=normalize(inputs[id].value);
+
+  if(raw==='' || raw==='-' || raw==='+' || raw==='.')
+    return null;
+
+  const n=Number(raw);
+  return Number.isFinite(n)?n:null;
+}
+
+function updateSignButtons(){
+  buttons.forEach(button=>{
+    const value=normalize(inputs[button.dataset.target].value);
+    button.classList.toggle('active',value.startsWith('-'));
+  });
+}
+
+function calculate(){
+  updateSignButtons();
+
+  const offset=read('offset');
+  const slope=read('slope');
+  const height=read('height');
+
+  const error=document.getElementById('error');
+
+  if(offset===null || slope===null || height===null){
+    document.getElementById('amount').textContent='—';
+    document.getElementById('direction').textContent='مقادیر را وارد کنید';
+    document.getElementById('details').textContent='';
+    error.style.display='none';
+    return;
+  }
+
+  error.style.display='none';
+
+  const targetCm=Math.abs(offset)*slope;
+  const currentCm=height*100;
+  const correction=targetCm-currentCm;
+  const absoluteCorrection=Math.abs(correction);
+
+  document.getElementById('amount').textContent=
+    absoluteCorrection.toFixed(2)+' cm';
+
+  document.getElementById('direction').textContent=
+    correction < -1e-9 ? 'پایین برو' :
+    correction > 1e-9 ? 'بالا برو' :
+    'نیازی به اصلاح نیست';
+
+  document.getElementById('details').innerHTML=
+    'ارتفاع هدف: '+targetCm.toFixed(2)+' سانتی‌متر<br>'+
+    'ارتفاع موجود: '+currentCm.toFixed(2)+' سانتی‌متر';
+}
+
+// تبدیل اعداد هنگام تایپ و محاسبه مجدد
+ids.forEach(id=>{
+  inputs[id].addEventListener('input',()=>{
+    const input=inputs[id];
+    const converted=toEnglishDigits(input.value);
+
+    if(input.value!==converted){
+      const position=input.selectionStart;
+      input.value=converted;
+      if(position!==null){
+        input.setSelectionRange(position,position);
+      }
+    }
+
+    calculate();
+  });
+});
+
+// تغییر علامت شیب و ارتفاع
+buttons.forEach(button=>{
+  button.addEventListener('click',()=>{
+    const input=inputs[button.dataset.target];
+    const value=normalize(input.value);
+
+    if(value.startsWith('-'))
+      input.value=value.slice(1);
+    else
+      input.value='-'+value;
+
+    input.focus();
+    calculate();
+  });
+});
+
+// پاک کردن مقادیر
+document.getElementById('clear').addEventListener('click',()=>{
+  ids.forEach(id=>inputs[id].value='');
+  calculate();
+  inputs.slope.focus();
+});
+
+// نمونه محاسبه
+document.getElementById('example').addEventListener('click',()=>{
+  inputs.slope.value='-2';
+  inputs.offset.value='3.9';
+  inputs.height.value='-0.03';
+  calculate();
+});
+
+calculate();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
